@@ -95,6 +95,7 @@ def runtime(binary, data, work):
         assert client.execution(result.receipt_id).provider_effect == "not_attempted"
         assert exercise(client,data).receipt_id == result.receipt_id
         print("PUL denied the proposal, retained an app-scoped receipt and reused it on retry.")
+        cli("app","allow","app_acos","repo.github.create_issue")
         cli("app","approval-required","app_acos","repo.github.create_issue")
         pending = exercise(client,data,"acos-negative-cart-approval-v1")
         assert pending.http_status == 202 and pending.status == "approval_required"
