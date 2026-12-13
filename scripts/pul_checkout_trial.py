@@ -32,8 +32,8 @@ def proposal(discount):
             "body":"Synthetic 10 USD basket with 15 USD discount and 20% tax resulted in a negative total."}
 
 
-def exercise(client, data):
-    return client.execute("repo.github.create_issue","",data,"acos-negative-cart-v1")
+def exercise(client, data, key="acos-negative-cart-v1"):
+    return client.execute("repo.github.create_issue","",data,key)
 
 
 def contract(data):
@@ -95,6 +95,13 @@ def runtime(binary, data, work):
         assert client.execution(result.receipt_id).provider_effect == "not_attempted"
         assert exercise(client,data).receipt_id == result.receipt_id
         print("PUL denied the proposal, retained an app-scoped receipt and reused it on retry.")
+        cli("app","approval-required","app_acos","repo.github.create_issue")
+        pending = exercise(client,data,"acos-negative-cart-approval-v1")
+        assert pending.http_status == 202 and pending.status == "approval_required"
+        assert pending.provider_effect == "not_attempted" and pending.approval_id
+        assert client.execution(pending.receipt_id).approval_id == pending.approval_id
+        assert exercise(client,data,"acos-negative-cart-approval-v1").receipt_id == pending.receipt_id
+        print("PUL queued an approval, made no provider attempt and reused its receipt on retry.")
         cli("stop")
         server.wait(timeout=10)
     finally:
