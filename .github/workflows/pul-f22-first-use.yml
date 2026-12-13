@@ -13,10 +13,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Check out ACOS as a new developer
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
+      - name: Fetch ACOS exact trial commit
+        run: |
+          mkdir acos
+          git -C acos init
+          git -C acos remote add origin https://github.com/rastogivaibhav/AgenticCommerceOS.git
+          git -C acos fetch --depth=1 origin "$GITHUB_SHA"
+          git -C acos checkout --detach FETCH_HEAD
       - name: Check out exact PUL F22 candidate
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -37,4 +40,5 @@ jobs:
       - name: Run ACOS through PUL without provider credentials
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 -B scripts/pul_checkout_trial.py pul --binary ./pul-f22
+        working-directory: acos
+        run: python3 -B scripts/pul_checkout_trial.py ../pul --binary ../pul-f22
