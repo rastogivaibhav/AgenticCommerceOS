@@ -98,11 +98,11 @@ def runtime(binary, data, work):
         cli("app","allow","app_acos","repo.github.create_issue")
         cli("app","approval-required","app_acos","repo.github.create_issue")
         pending = exercise(client,data,"acos-negative-cart-approval-v1")
-        assert pending.http_status == 202 and pending.status == "approval_required"
-        assert pending.provider_effect == "not_attempted" and pending.approval_id
-        assert client.execution(pending.receipt_id).approval_id == pending.approval_id
+        assert pending.http_status == 403 and pending.status == "failed"
+        assert pending.provider_effect == "not_attempted" and not pending.approval_id
+        assert client.execution(pending.receipt_id).provider_effect == "not_attempted"
         assert exercise(client,data,"acos-negative-cart-approval-v1").receipt_id == pending.receipt_id
-        print("PUL queued an approval, made no provider attempt and reused its receipt on retry.")
+        print("PUL refused to queue approval without a verified named GitHub connection and made no provider attempt.")
         cli("stop")
         server.wait(timeout=10)
     finally:
